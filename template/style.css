@@ -77,9 +77,9 @@ address { font-style: normal; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--ink); color: var(--paper); padding: .6rem 1rem; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--radius); }
 
 /* ---- top line ---- */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: 1rem; }
 .mark { font: 800 1.15rem/1.2 var(--display); letter-spacing: -0.01em; }
-.langs { display: flex; gap: .25rem; font-weight: 600; }
+.langs { display: flex; flex-wrap: wrap; gap: .25rem; font-weight: 600; margin-inline-start: auto; }
 .langs a, .langs span { padding: .55rem .8rem; min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; text-decoration: none; }
 .langs span { background: var(--ink); color: var(--paper); }
 .langs a { color: var(--ink); }
