@@ -93,6 +93,15 @@ node scripts/build.mjs my-lead && node scripts/pitch.mjs my-lead --price "₹3,5
 
 <img src="docs/pitch.jpg" width="520" alt="A one-page pitch in Portuguese for a made-up bakery: its preview site on a phone, a QR code, what the site does, what is still needed, the price and who made it">
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" alt="placepage's data flow: a Google Maps link goes through place.mjs for the name and listing ID; the owner's facts, update.mjs changes and scout.mjs preview drafts all land in site.json; build.mjs writes plain static files to dist/, which check.mjs opens in a real browser from 320 to 1920 px; pitch.mjs makes the pitch sheet and message from the preview link.">
+</picture>
+
+Everything about a shop lives in one file, `site.json`. The link gives only the name and listing ID (no API key, no scraping); every other fact comes from the owner. **[Open the clickable diagram](https://kushik18.github.io/placepage/how-it-works.html)**: each box links to the line of code that does it.
+
 ## Use it in Claude Code
 
 ```bash

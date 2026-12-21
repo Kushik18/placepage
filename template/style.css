@@ -155,11 +155,13 @@ main > section + section { border-top: 1px solid var(--rule); }
 
 /* price list, set like a menu board */
 .pricelist { list-style: none; margin: 0; padding: 0; columns: 2 22rem; column-gap: clamp(2rem, 5vw, 4rem); }
-.pricelist li { break-inside: avoid; display: grid; grid-template-columns: auto 1fr auto; border-bottom: 1px solid var(--rule); align-items: baseline; column-gap: .6rem; padding-block: .7rem; }
+.pricelist li { break-inside: avoid; display: grid; grid-template-columns: minmax(0, auto) minmax(.5rem, 1fr) minmax(0, auto); border-bottom: 1px solid var(--rule); align-items: baseline; column-gap: .6rem; padding-block: .7rem; }
 .pricelist .item { font-weight: 600; font-size: 1.1rem; }
 .pricelist .leader { border-bottom: 2px dotted var(--rule); transform: translateY(-.3em); }
 .pricelist .price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pricelist .note { grid-column: 1 / -1; color: var(--muted); font-size: .97rem; }
+.pricelist .note { grid-column: 1 / -1; color: var(--muted); font-size: .97rem; min-width: 0; overflow-wrap: anywhere; }
+.pricelist .item { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 400px) { .pricelist .price { white-space: normal; text-align: end; } }
 
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
 .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--paper-2); }

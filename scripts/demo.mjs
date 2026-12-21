@@ -27,6 +27,7 @@ for (const name of (await readdir(join(ROOT, "examples"))).sort()) {
   shops.push({ name, site })
 }
 await cp(join(ROOT, "template", "style.css"), join(out, "style.css"))
+await cp(join(ROOT, "docs", "how-it-works.html"), join(out, "how-it-works.html")) // the clickable diagram linked from the README
 await cp(join(ROOT, "template", "fonts"), join(out, "fonts"), { recursive: true, filter: (f) => !f.endsWith(".woff2") || /latin-(?:400|600|800)|baloo2-latin-800/.test(f) })
 
 const row = ({ name, site }) => {
