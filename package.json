@@ -12,7 +12,9 @@
     "placepage-festivals": "scripts/festivals.mjs",
     "placepage-scout": "scripts/scout.mjs",
     "placepage-pitch": "scripts/pitch.mjs",
-    "placepage-photos": "scripts/photos.mjs"
+    "placepage-photos": "scripts/photos.mjs",
+    "placepage-publish": "scripts/publish.mjs",
+    "placepage-clients": "scripts/clients.mjs"
   },
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
@@ -25,7 +27,8 @@
     "scripts",
     "template",
     "SKILL.md",
-    "examples"
+    "examples",
+    "docs/handoff.md"
   ],
   "keywords": [
     "claude-code",

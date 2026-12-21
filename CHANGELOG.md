@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `publish.mjs`: a site online in one command with the user's own `gh` or `wrangler` login. Previews go to GitHub Pages, live sites to Cloudflare Pages; prints the link and the next step.
+- `clients.mjs`: every client folder on one screen, with a to-do list (changed since publishing, not online, no pitch yet, holidays to ask about, no change in 60 days).
+- `docs/handoff.md`: domain ownership, hosting, the monthly plan, pricing and leaving cleanly.
+
 ## 0.1.0 (2026-12-21)
 
 The first public version.

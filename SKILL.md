@@ -209,10 +209,21 @@ desktop width instead.
 
 ### 6. Put it online (free)
 
-Pick one and walk the user through it:
+```bash
+node <skill>/scripts/publish.mjs <business folder>                  # a live site: Cloudflare Pages (npx wrangler, logged in)
+node <skill>/scripts/publish.mjs <business folder> --to github      # GitHub Pages instead (gh, logged in)
+node <skill>/scripts/publish.mjs <business folder> --dry-run        # what it would do
+```
 
-- **GitHub Pages**: push `dist/` to a repository, then Settings > Pages > deploy from branch.
-- **Cloudflare Pages** or **Netlify**: drag the `dist/` folder onto their dashboard.
+It builds with the published link (or the site's own `domain`), uploads `dist/`, prints the link
+and writes `.publish.json`. It uses the user's own `gh` or `wrangler` login: if one is missing,
+tell the user to run `gh auth login` or `npx wrangler login` themself; never ask for a token.
+A live site defaults to Cloudflare because GitHub's docs say Pages is not meant as free hosting
+to run an online business. Without either tool, drag `dist/` onto Cloudflare Pages or Netlify.
+
+Before the site goes live for a paying client, walk the user through
+[docs/handoff.md](docs/handoff.md): the domain in the owner's name with auto-renew, and a copy of
+the folder for the owner.
 
 Then tell them to add the website link to their Google Business Profile (Edit profile > Website).
 That is what makes the site show up next to their Maps listing.
@@ -222,6 +233,16 @@ That is what makes the site show up next to their Maps listing.
 Tell the user, briefly: the `CHECK:` line, where the site is, which facts are still missing (and where they would
 appear), which translations need a native speaker's check, and whether the map pin is exact or
 approximate, and the printouts in `dist/print/` and what each is for.
+
+## All the user's clients
+
+```bash
+node <skill>/scripts/clients.mjs <directory with the client folders>
+```
+
+One table of every site (preview, pitched or live; where it is online; last change) and a to-do
+list, most urgent first: changed since publishing, not online, preview without a pitch, holidays in
+the next 30 days, no change in 60 days. Use it when the user asks what needs doing.
 
 ## Festival reminders
 
@@ -371,7 +392,8 @@ Build and check it as usual (sections 4 and 5).
 **3. Make the pitch kit.**
 
 ```bash
-node <skill>/scripts/pitch.mjs <folder> --url <where the preview is online> --price "<the user's price>"
+node <skill>/scripts/publish.mjs <folder>        # the preview on the user's GitHub Pages: prints the link
+node <skill>/scripts/pitch.mjs <folder> --url <that link> --price "<the user's price>"
 ```
 
 `<folder>/pitch/` gets `pitch.html` (one A4 page in the owner's language: their site on a phone,
@@ -381,7 +403,8 @@ a QR code to it, what it does, what is still needed, the price, who made it; pri
 Never send it, never send it to several businesses at once, and say plainly to the user: one
 message per business, to its business number, and no second message if they say no.
 
-Put the preview online the free way (section 6), or skip `--url` and show it on the user's
+`publish.mjs` puts a preview in a public repository `<shop>-preview` on the user's GitHub account
+(their `gh` login). Or skip it and `--url`, and show the preview on the user's
 phone in person, which works best for shops anyway.
 
 **4. When the owner says yes,** remove `preview` from `site.json`, replace the map's facts with the

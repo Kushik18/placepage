@@ -84,7 +84,8 @@ Other "Maps to website" tools make a site for a business you already have. place
 ```bash
 node scripts/scout.mjs "Jayanagar, Bengaluru"            # businesses nearby with a phone and no website, best first
 node scripts/scout.mjs draft leads/leads.json <id> my-lead --by "Asha"   # a preview site from the map's facts
-node scripts/build.mjs my-lead && node scripts/pitch.mjs my-lead --price "₹3,500"   # a one-page pitch and a WhatsApp message
+node scripts/publish.mjs my-lead                          # the preview online on your free GitHub account, with its link
+node scripts/pitch.mjs my-lead --url <that link> --price "₹3,500"   # a one-page pitch and a WhatsApp message
 ```
 
 - **Scout** asks OpenStreetMap, free and without a key, for named businesses in the area. It leaves out the ones with a website, chains and hospitals, and puts first the ones you can reach: a mobile number that probably has WhatsApp, an Instagram page but no site, hours on the map. In 800 m of Jayanagar, Bengaluru it found 282 businesses, 222 of them with no website.
@@ -92,6 +93,17 @@ node scripts/build.mjs my-lead && node scripts/pitch.mjs my-lead --price "₹3,5
 - **The pitch kit** is an A4 sheet in the owner's language (their site on a phone, a QR code to it, what it does, what you still need from them, your price) and a short WhatsApp message, also in their language, that opens in WhatsApp for you to read and send yourself. Nothing is sent for you, and the message ends with an easy way to say no.
 
 <img src="docs/pitch.jpg" width="520" alt="A one-page pitch in Portuguese for a made-up bakery: its preview site on a phone, a QR code, what the site does, what is still needed, the price and who made it">
+
+## Run it as a business
+
+```bash
+node scripts/publish.mjs my-shop          # online in one command: previews on GitHub Pages, live sites on Cloudflare Pages
+node scripts/clients.mjs ~/clients        # every client on one screen: what changed, what is not online, holidays to ask about
+```
+
+- **Publish** uses the `gh` or `wrangler` login you already have: no token is asked for or stored. It builds the site for its link (so the QR code and share card point to it), uploads it, and prints the link and the next step. Run it again after every change.
+- **Clients** reads your folders and lists what needs doing, most urgent first: a site changed since it went online, a preview with no pitch yet, a holiday in the next 30 days the owner hasn't been asked about, a shop with no change in two months.
+- **[Handing a site to a client](docs/handoff.md)**: who should own the domain, where to host, what a monthly plan includes, how to work out your price, and how to leave cleanly.
 
 ## How it works
 
