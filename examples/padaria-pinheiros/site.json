@@ -1,0 +1,325 @@
+{
+  "name": "Padaria Pão de Mel",
+  "tagline": {
+    "pt": "Pão francês saindo a cada hora, pão de queijo e café coado em Pinheiros",
+    "en": "Fresh bread every hour, pão de queijo and filter coffee in Pinheiros"
+  },
+  "trade": "shop",
+  "country": "BR",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "brand": {
+    "color": "#7a3e1d"
+  },
+  "phone": "(11) 3000-0000",
+  "whatsapp": "11 90000-0000",
+  "address": {
+    "street": "Rua Cardeal Arcoverde",
+    "locality": "Pinheiros",
+    "city": "São Paulo",
+    "postcode": "05408-000",
+    "state": "SP"
+  },
+  "geo": {
+    "lat": -23.5653,
+    "lng": -46.682,
+    "approximate": true
+  },
+  "hours": {
+    "mon": [
+      [
+        "06:00",
+        "20:00"
+      ]
+    ],
+    "tue": [
+      [
+        "06:00",
+        "20:00"
+      ]
+    ],
+    "wed": [
+      [
+        "06:00",
+        "20:00"
+      ]
+    ],
+    "thu": [
+      [
+        "06:00",
+        "20:00"
+      ]
+    ],
+    "fri": [
+      [
+        "06:00",
+        "20:00"
+      ]
+    ],
+    "sat": [
+      [
+        "06:00",
+        "20:00"
+      ]
+    ],
+    "sun": [
+      [
+        "07:00",
+        "13:00"
+      ]
+    ]
+  },
+  "offer": {
+    "items": [
+      {
+        "name": {
+          "pt": "Pão francês",
+          "en": "French bread rolls"
+        },
+        "price": {
+          "pt": "R$ 19,90 o kg",
+          "en": "R$ 19.90 per kg"
+        },
+        "note": {
+          "pt": "Fornada nova a cada hora, das 6h às 19h",
+          "en": "A new batch every hour from 6 am to 7 pm"
+        }
+      },
+      {
+        "name": "Pão de queijo",
+        "price": {
+          "pt": "R$ 4,50 a unidade",
+          "en": "R$ 4.50 each"
+        }
+      },
+      {
+        "name": {
+          "pt": "Café coado",
+          "en": "Filter coffee"
+        },
+        "price": "R$ 6,00"
+      },
+      {
+        "name": {
+          "pt": "Bolo de fubá, fatia",
+          "en": "Cornmeal cake, a slice"
+        },
+        "price": "R$ 9,00"
+      },
+      {
+        "name": {
+          "pt": "Bolos sob encomenda",
+          "en": "Cakes to order"
+        },
+        "note": {
+          "pt": "Peça pelo WhatsApp com dois dias de antecedência",
+          "en": "Order on WhatsApp two days ahead"
+        }
+      }
+    ]
+  },
+  "pay": {
+    "pix": {
+      "key": "00000000-0000-4000-8000-000000000000",
+      "name": "Padaria Pao de Mel",
+      "city": "Sao Paulo"
+    }
+  },
+  "menu": {
+    "title": {
+      "pt": "Cardápio",
+      "en": "Menu"
+    },
+    "groups": [
+      {
+        "name": {
+          "pt": "Pães",
+          "en": "Bread"
+        },
+        "note": {
+          "pt": "Fornada nova a cada hora, das 6h às 19h",
+          "en": "A new batch every hour from 6 am to 7 pm"
+        },
+        "items": [
+          {
+            "name": {
+              "pt": "Pão francês",
+              "en": "French bread rolls"
+            },
+            "price": {
+              "pt": "R$ 19,90 o kg",
+              "en": "R$ 19.90 per kg"
+            }
+          },
+          {
+            "name": {
+              "pt": "Pão de forma caseiro",
+              "en": "Homemade sandwich loaf"
+            },
+            "price": {
+              "pt": "R$ 14,00",
+              "en": "R$ 14.00"
+            }
+          },
+          {
+            "name": {
+              "pt": "Pão de leite",
+              "en": "Milk bread"
+            },
+            "price": {
+              "pt": "R$ 1,20",
+              "en": "R$ 1.20"
+            }
+          },
+          {
+            "name": {
+              "pt": "Baguete",
+              "en": "Baguette"
+            },
+            "price": {
+              "pt": "R$ 8,50",
+              "en": "R$ 8.50"
+            }
+          }
+        ]
+      },
+      {
+        "name": {
+          "pt": "Salgados",
+          "en": "Savoury"
+        },
+        "items": [
+          {
+            "name": "Pão de queijo",
+            "price": {
+              "pt": "R$ 4,50 a unidade",
+              "en": "R$ 4.50 each"
+            }
+          },
+          {
+            "name": {
+              "pt": "Coxinha de frango",
+              "en": "Chicken coxinha"
+            },
+            "price": {
+              "pt": "R$ 7,50",
+              "en": "R$ 7.50"
+            }
+          },
+          {
+            "name": {
+              "pt": "Esfiha de carne",
+              "en": "Meat esfiha"
+            },
+            "price": {
+              "pt": "R$ 6,00",
+              "en": "R$ 6.00"
+            }
+          },
+          {
+            "name": {
+              "pt": "Misto quente",
+              "en": "Toasted ham and cheese"
+            },
+            "price": {
+              "pt": "R$ 12,00",
+              "en": "R$ 12.00"
+            }
+          }
+        ]
+      },
+      {
+        "name": {
+          "pt": "Doces e bolos",
+          "en": "Cakes and sweets"
+        },
+        "items": [
+          {
+            "name": {
+              "pt": "Bolo de fubá, fatia",
+              "en": "Cornmeal cake, a slice"
+            },
+            "price": {
+              "pt": "R$ 9,00",
+              "en": "R$ 9.00"
+            }
+          },
+          {
+            "name": {
+              "pt": "Sonho de creme",
+              "en": "Custard doughnut"
+            },
+            "price": {
+              "pt": "R$ 7,00",
+              "en": "R$ 7.00"
+            }
+          },
+          {
+            "name": {
+              "pt": "Bolos sob encomenda",
+              "en": "Cakes to order"
+            },
+            "note": {
+              "pt": "Peça pelo WhatsApp com dois dias de antecedência",
+              "en": "Order on WhatsApp two days ahead"
+            }
+          }
+        ]
+      },
+      {
+        "name": {
+          "pt": "Bebidas",
+          "en": "Drinks"
+        },
+        "items": [
+          {
+            "name": {
+              "pt": "Café coado",
+              "en": "Filter coffee"
+            },
+            "price": {
+              "pt": "R$ 6,00",
+              "en": "R$ 6.00"
+            }
+          },
+          {
+            "name": {
+              "pt": "Pingado",
+              "en": "Coffee with milk"
+            },
+            "price": {
+              "pt": "R$ 7,00",
+              "en": "R$ 7.00"
+            }
+          },
+          {
+            "name": {
+              "pt": "Suco de laranja, 300 ml",
+              "en": "Orange juice, 300 ml"
+            },
+            "price": {
+              "pt": "R$ 9,00",
+              "en": "R$ 9.00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "domain": "https://padaria-paodemel.example/",
+  "tables": {
+    "kind": "table",
+    "names": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "Varanda 1",
+      "Varanda 2"
+    ]
+  }
+}

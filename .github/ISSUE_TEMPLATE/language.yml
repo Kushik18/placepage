@@ -1,0 +1,25 @@
+name: Fix a translation
+description: A word or sentence that a native speaker would not say
+labels: [language]
+body:
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [Kannada, Hindi, Portuguese (Brazil), Indonesian, Swahili, Other]
+    validations: { required: true }
+  - type: input
+    id: now
+    attributes:
+      label: What the site says now
+    validations: { required: true }
+  - type: input
+    id: better
+    attributes:
+      label: What it should say
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why (optional)
+      description: Too formal, wrong region, wrong meaning on a shop sign...

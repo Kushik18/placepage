@@ -1,0 +1,37 @@
+{
+  "name": "Baraka Hardware",
+  "tagline": {
+    "en": "Cement, iron sheets, paint and plumbing in Githurai, with delivery the same day",
+    "sw": "Saruji, mabati, rangi na vifaa vya mabomba Githurai, tunaleta siku hiyo hiyo"
+  },
+  "trade": "shop",
+  "country": "KE",
+  "languages": ["en", "sw"],
+  "brand": { "color": "#0f5f3a" },
+  "phone": "0700 000 000",
+  "whatsapp": "0700 000 000",
+  "address": {
+    "street": { "en": "Kamiti Road", "sw": "Barabara ya Kamiti" },
+    "locality": "Githurai 45",
+    "city": "Nairobi"
+  },
+  "geo": { "lat": -1.2017, "lng": 36.9122, "approximate": true },
+  "hours": {
+    "mon": [["07:30", "18:30"]], "tue": [["07:30", "18:30"]], "wed": [["07:30", "18:30"]],
+    "thu": [["07:30", "18:30"]], "fri": [["07:30", "18:30"]], "sat": [["07:30", "18:30"]],
+    "sun": []
+  },
+  "offer": {
+    "items": [
+      { "name": { "en": "Cement, 50 kg bag", "sw": "Saruji, mfuko wa kilo 50" }, "price": "KSh 780" },
+      { "name": { "en": "Iron sheets, gauge 30, 3 m", "sw": "Mabati, geji 30, mita 3" }, "price": "KSh 650" },
+      { "name": { "en": "Emulsion paint, 4 L", "sw": "Rangi ya emulsion, lita 4" }, "price": "KSh 2,400" },
+      { "name": { "en": "PPR pipes and fittings", "sw": "Mabomba ya PPR na viungo" } },
+      { "name": { "en": "Delivery in Githurai and Kahawa", "sw": "Kuleta Githurai na Kahawa" }, "price": "KSh 300", "note": { "en": "Same day for orders before 2 pm", "sw": "Siku hiyo hiyo kwa oda kabla ya saa nane mchana" } }
+    ]
+  },
+  "pay": {
+    "mpesa": { "till": "000000" }
+  },
+  "domain": "https://baraka-hardware.example/"
+}

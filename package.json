@@ -1,0 +1,54 @@
+{
+  "name": "placepage",
+  "version": "0.1.0",
+  "description": "A Claude Code skill and zero-dependency Node build that turns a Google Maps link or a photo of the signboard into a fast website for a local shop, in its own language, with WhatsApp and local payments. Also finds shops with no website and keeps sites current from the owner's WhatsApp messages.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "placepage-place": "scripts/place.mjs",
+    "placepage-build": "scripts/build.mjs",
+    "placepage-check": "scripts/check.mjs",
+    "placepage-update": "scripts/update.mjs",
+    "placepage-festivals": "scripts/festivals.mjs",
+    "placepage-scout": "scripts/scout.mjs",
+    "placepage-pitch": "scripts/pitch.mjs",
+    "placepage-photos": "scripts/photos.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "demo": "node scripts/demo.mjs site"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "scripts",
+    "template",
+    "SKILL.md",
+    "examples"
+  ],
+  "keywords": [
+    "claude-code",
+    "claude-skill",
+    "static-site",
+    "local-business",
+    "whatsapp",
+    "google-maps",
+    "small-business",
+    "freelance",
+    "i18n",
+    "upi",
+    "pix",
+    "mpesa",
+    "qris"
+  ],
+  "homepage": "https://kushik18.github.io/placepage/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kushik18/placepage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Kushik18/placepage/issues"
+  },
+  "author": "Kushik S K"
+}

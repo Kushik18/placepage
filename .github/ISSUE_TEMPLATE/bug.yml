@@ -1,0 +1,19 @@
+name: Something is wrong
+description: A build error, a page that looks broken, a check that is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations: { required: true }
+  - type: textarea
+    id: site
+    attributes:
+      label: The site.json (or the part that matters)
+      description: Replace real phone numbers and payment details with zeros.
+      render: json
+  - type: input
+    id: env
+    attributes:
+      label: Node version, OS, phone or browser

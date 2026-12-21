@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      # Without Playwright: the build must still work and say what it skipped.
+      - run: for d in examples/*/; do node scripts/build.mjs "$d" || exit 1; done
+      # With it: share cards, then every page at phone to desktop widths, light and dark.
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: for d in examples/*/; do node scripts/build.mjs "$d" && node scripts/check.mjs "$d" || exit 1; done

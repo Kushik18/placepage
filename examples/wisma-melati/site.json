@@ -1,0 +1,45 @@
+{
+  "name": "Wisma Melati",
+  "tagline": {
+    "id": "Penginapan keluarga dengan sarapan di Yogyakarta, lima menit jalan kaki dari Malioboro",
+    "en": "A family guesthouse with breakfast in Yogyakarta, a five-minute walk from Malioboro"
+  },
+  "trade": "hotel",
+  "country": "ID",
+  "languages": ["id", "en"],
+  "brand": { "color": "#2f5d50" },
+  "phone": "0274 000 000",
+  "whatsapp": "0812 0000 0000",
+  "address": {
+    "street": "Jalan Sosrowijayan",
+    "locality": "Sosromenduran",
+    "city": "Yogyakarta",
+    "postcode": "55271"
+  },
+  "geo": { "lat": -7.7915, "lng": 110.3655, "approximate": true },
+  "booking": { "kind": "stay", "maxGuests": 6 },
+  "offer": {
+    "title": { "id": "Kamar", "en": "Rooms" },
+    "items": [
+      {
+        "name": { "id": "Kamar standar, kipas angin", "en": "Standard room, fan" },
+        "price": { "id": "Rp 250.000 per malam", "en": "Rp 250,000 a night" },
+        "note": { "id": "Dua orang, sarapan termasuk", "en": "Two people, breakfast included" }
+      },
+      {
+        "name": { "id": "Kamar AC", "en": "Air-conditioned room" },
+        "price": { "id": "Rp 350.000 per malam", "en": "Rp 350,000 a night" },
+        "note": { "id": "Dua orang, sarapan termasuk", "en": "Two people, breakfast included" }
+      },
+      {
+        "name": { "id": "Kamar keluarga", "en": "Family room" },
+        "price": { "id": "Rp 500.000 per malam", "en": "Rp 500,000 a night" },
+        "note": { "id": "Empat orang, sarapan termasuk", "en": "Four people, breakfast included" }
+      }
+    ]
+  },
+  "pay": {
+    "bank": { "bank": "Bank Contoh", "accountName": "Wisma Melati", "accountNumber": "0000000000" }
+  },
+  "domain": "https://wisma-melati.example/"
+}
