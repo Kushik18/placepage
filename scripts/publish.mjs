@@ -77,7 +77,10 @@ function run({ cmd, args, cwd, ok }) {
 export async function publish(dir, { to, dryRun = false } = {}) {
   const site = JSON.parse(await readFile(join(dir, "site.json"), "utf8"))
   to ??= site.preview ? "github" : "cloudflare"
-  const owner = to === "github" ? (dryRun ? "you" : run({ cmd: "gh", args: ["api", "user", "-q", ".login"] }).trim()) : null
+  let owner = null
+  if (to === "github") {
+    try { owner = run({ cmd: "gh", args: ["api", "user", "-q", ".login"] }).trim() } catch (e) { if (!dryRun) throw new Error("GitHub needs your login: run `gh auth login` first\n" + e.message); owner = "<your-github-login>" }
+  }
   const probe = planPublish(site, { to, owner, dist: "dist" })
   // A live site with its own domain keeps it; otherwise the pages point to where they are published.
   const domain = !site.preview && site.domain ? site.domain : probe.url
@@ -87,7 +90,9 @@ export async function publish(dir, { to, dryRun = false } = {}) {
     console.log(`Link: ${probe.url}`)
     return probe
   }
-  await build(dir, { domain })
+  const { report } = await build(dir, { domain })
+  // Show what the build could not do (a share card without Playwright, a photo it could not shrink).
+  for (const r of report.filter((r) => /^No |install|could not|too big/i.test(r))) console.log("  " + r)
   const tmp = await mkdtemp(join(tmpdir(), "placepage-"))
   try {
     await cp(join(dir, "dist"), tmp, { recursive: true })

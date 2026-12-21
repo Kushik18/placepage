@@ -8,7 +8,7 @@
  *
  *   node scripts/build.mjs my-shop          -> my-shop/dist/
  */
-import { readFile, writeFile, mkdir, copyFile, stat, readdir } from "node:fs/promises"
+import { readFile, writeFile, mkdir, copyFile, stat, readdir, rm } from "node:fs/promises"
 import { dirname, join, resolve, basename } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { LANGS, DAY_KEYS, REQUIRED_LABELS, langFor, t, fill, formatTime } from "./i18n.mjs"
@@ -704,6 +704,7 @@ export async function build(dir, { domain } = {}) {
   const errs = validate(site)
   if (errs.length) throw new Error("site.json has problems:\n  - " + errs.join("\n  - "))
   const out = join(dir, "dist")
+  await rm(out, { recursive: true, force: true }) // start clean: no page, photo or card from an older build goes online
   await mkdir(join(out, "photos"), { recursive: true })
   await mkdir(join(out, "fonts"), { recursive: true })
 
