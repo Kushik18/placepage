@@ -12,9 +12,11 @@ Works for shops, cafes, restaurants, guesthouses, clinics, salons and services *
 
 *[Watch the 30-second film](docs/placepage-demo.mp4) (with sound). The shop in it is made up.*
 
-<img src="docs/demo.gif" width="300" alt="A bakery's site on a phone: the signboard says it is open, the price list, the full menu, then the menu opened from table Varanda 2's QR card, where WhatsApp opens with 'Varanda 2 aqui. Quero pedir:'">
+<img src="docs/demo.gif" width="300" alt="A bakery's site on a phone: its name in its own colour, open now, the menu by group, the full menu, then the menu opened from table Varanda 2's QR card, where WhatsApp opens with 'Varanda 2 aqui. Quero pedir:'">
 
-![A bakery's site in São Paulo, on desktop](docs/desktop-brazil.jpg)
+![Three layouts: a grocer's painted signboard, a bakery's menu beside a panel in its colour, a guesthouse's name in a serif with the booking form](docs/layouts.jpg)
+
+*Three layouts, picked by the kind of business: a signboard for shops, a menu for places to eat, a calm page with the booking form for places to stay, clinics and salons. `"layout"` in `site.json` changes the pick.*
 
 | A bakery in São Paulo, a hardware shop in Nairobi and a grocer in Bengaluru, on a phone |
 |---|
@@ -52,7 +54,7 @@ Works for shops, cafes, restaurants, guesthouses, clinics, salons and services *
 
 - **Works on every screen.** Built for phones first, laid out properly on tablets and big screens, and dark when the phone is in dark mode.
 - **Loads fast on a cheap phone.** Plain HTML and one small stylesheet, no framework, photo sizes set so nothing jumps. Fonts load only for the script on the page.
-- **Looks like the shop.** The hero is the shop's signboard in its own colour, lettered in Baloo (Ek Type) with Hind and Noto Sans Kannada for text. The price list is set like a menu board.
+- **Looks like the shop.** Everything takes the shop's own colour, in one of three layouts with its own lettering and order: `sign` (Baloo, the painted board), `menu` (Anek condensed, the menu first) and `place` (Tiro, the photo and the booking form first).
 
 ## Change it the way the owner asks
 
@@ -202,7 +204,7 @@ The QR encoder is checked against OpenCV's reader while developing; the browser 
 
 ## Credits
 
-**Fonts:** Baloo 2 and Baloo Tamma 2 by Ek Type, Hind by Indian Type Foundry and Noto Sans Kannada by Google, under the SIL Open Font License.
+**Fonts:** Baloo 2, Baloo Tamma 2 and Anek by Ek Type, Tiro Devanagari Hindi and Tiro Kannada by Tiro Typeworks, Hind by Indian Type Foundry and Noto Sans Kannada by Google, under the SIL Open Font License.
 
 **WhatsApp icon:** from Simple Icons (CC0).
 

@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { parseMapsUrl, mapsLinks } from "../scripts/place.mjs"
-import { whatsappLink, telLink, upiLink, palette, contrast, validate, jsonLd, render, esc, pagesOf, tableNames, tableUrl, placeLabel, renderTents, renderKit, serviceWorker } from "../scripts/build.mjs"
+import { LAYOUTS, layoutOf, whatsappLink, telLink, upiLink, palette, contrast, validate, jsonLd, render, esc, pagesOf, tableNames, tableUrl, placeLabel, renderTents, renderKit, serviceWorker } from "../scripts/build.mjs"
 import { qrMatrix } from "../scripts/qr.mjs"
 import { formatTime, LANGS, t } from "../scripts/i18n.mjs"
 import { tradeOf, parseHours, leadsFrom, draftSite, isMobile, compactJson } from "../scripts/scout.mjs"
@@ -96,7 +96,7 @@ test("pages link their languages and escape owner text", () => {
   assert.ok(!en.includes("<script>alert"), "tagline must be escaped")
   assert.match(en, /hreflang="kn" href="https:\/\/ravi.example\/kn\/"/)
   const kn = render(SITE, "kn", { pageUrl: "https://ravi.example/kn/" })
-  assert.match(kn, /<html lang="kn" data-script="kannada">/)
+  assert.match(kn, /<html lang="kn" data-script="kannada" data-layout="sign">/)
   assert.match(kn, /href="\.\.\/style\.css"/)
   assert.match(kn, /ರವಿ ಸ್ಟೋರ್ಸ್/)
 })
@@ -107,7 +107,7 @@ test("t() falls back to English", () => {
   assert.equal(esc(`"&'`), "&quot;&amp;&#39;")
 })
 
-import { lintCopy } from "../scripts/copy.mjs"
+import { lintCopy, unread } from "../scripts/copy.mjs"
 import { imageSize } from "../scripts/image-size.mjs"
 import { pageTitle } from "../scripts/build.mjs"
 
@@ -120,6 +120,35 @@ test("copy rules pass plain, specific words", () => {
 test("copy rules flag filler, unprovable claims and shouting", () => {
   const r = rules({ ...SITE, tagline: "Jayanagar's BEST one-stop shop!!" })
   for (const x of ["warn:unproven", "warn:empty-phrase", "warn:exclamation", "warn:caps"]) assert.ok(r.includes(x), x)
+})
+
+test("copy rules flag filler in every tuned language, and leave plain words alone", () => {
+  const filler = {
+    pt: ["Sua parceira de confiança em Pinheiros", "Uma ampla variedade de produtos", "Pães, bolos e muito mais"],
+    id: ["Mitra terpercaya Anda", "Berbagai macam kebutuhan rumah", "Beras, minyak dan lain-lain"],
+    sw: ["Suluhisho la mahitaji yako yote", "Bidhaa za ubora wa hali ya juu", "Saruji, mabati na mengine mengi"],
+    hi: ["आपका भरोसेमंद साथी", "सब कुछ एक ही जगह", "चावल, दाल और बहुत कुछ"],
+    kn: ["ನಿಮ್ಮ ವಿಶ್ವಾಸಾರ್ಹ ಪಾಲುದಾರ", "ಉತ್ತಮ ಗುಣಮಟ್ಟದ ದಿನಸಿ", "ಎಲ್ಲವೂ ಒಂದೇ ಕಡೆ"],
+  }
+  const plain = {
+    pt: ["Pão francês saindo a cada hora em Pinheiros", "Conserto de celular na hora, garantia de 90 dias"],
+    id: ["Nasi gudeg dan ayam goreng di Yogyakarta", "Servis motor, ganti oli dan ban"],
+    sw: ["Saruji, mabati na rangi Githurai", "Tunaleta siku hiyo hiyo"],
+    hi: ["जयनगर में किराना और ताज़ी सब्ज़ियाँ", "मोबाइल रिपेयर, 1998 से"],
+    kn: ["ಜಯನಗರದಲ್ಲಿ ದಿನಸಿ ಮತ್ತು ತಾಜಾ ತರಕಾರಿ", "ಮನೆಗೆ ಡೆಲಿವರಿ"],
+  }
+  const flagged = (lang, s) => lintCopy({ ...SITE, languages: [lang], name: "X", description: s }).some((f) => f.rule === "empty-phrase")
+  for (const [l, list] of Object.entries(filler)) for (const s of list) assert.ok(flagged(l, s), `${l}: ${s}`)
+  for (const [l, list] of Object.entries(plain)) for (const s of list) assert.ok(!flagged(l, s), `${l}: ${s}`)
+  assert.ok(flagged("pt-BR", filler.pt[0]), "a regional code uses its language's list")
+})
+
+test("a live site says which languages no native speaker has read", () => {
+  const site = { ...SITE, languages: ["en", "hi", "kn"] }
+  assert.deepEqual(unread(site).map((f) => f.field), ["language hi", "language kn"])
+  assert.deepEqual(unread({ ...site, proofread: ["hi", "kn"] }), [])
+  assert.deepEqual(unread({ ...site, preview: { by: "A" } }), [])
+  assert.ok(validate({ ...site, proofread: ["fr"] }).some((e) => e.startsWith("proofread")))
 })
 
 test("clinics fail on medical claims in any language, and without a disclaimer", () => {
@@ -503,7 +532,7 @@ test("a new notice waits for the running one instead of hiding it", () => {
 })
 
 test("the share card: set like the signboard, one per language, only when links can carry it", () => {
-  const card = renderShareCard(ravi(), "kn", { pal: palette("#b3261e") })
+  const card = renderShareCard(ravi(), "kn", { pal: palette("#b3261e"), display: LAYOUTS.sign.display })
   assert.match(card, /<html lang="kn-IN"|<html lang="kn"/)
   assert.match(card, /ರವಿ ಸ್ಟೋರ್ಸ್/)
   assert.match(card, /4ನೇ ಬ್ಲಾಕ್ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ/)
@@ -553,4 +582,36 @@ test("the way to the door, the Listen button and the offline copy", () => {
   const sw = serviceWorker(["", "kn/", "style.css"], "{}")
   assert.match(sw, /FILES = \["\.\/","\.\/kn\/","\.\/style\.css"\]/)
   assert.notEqual(sw.match(/placepage-\w+/)[0], serviceWorker(["", "kn/", "style.css"], "{changed}").match(/placepage-\w+/)[0])
+})
+
+test("each trade gets its own layout, and site.json can choose another", () => {
+  const of = (trade, layout) => layoutOf({ trade, layout })
+  assert.deepEqual(["shop", "service", "restaurant", "hotel", "clinic", "salon"].map((x) => of(x)), ["sign", "sign", "menu", "place", "place", "place"])
+  assert.equal(of("shop", "menu"), "menu")
+  assert.ok(validate({ ...SITE, layout: "fancy" }).some((e) => e.startsWith("layout is one of")))
+})
+
+test("every layout keeps what a customer needs: one h1, WhatsApp, call, directions, hours, prices", () => {
+  const site = ravi()
+  for (const layout of Object.keys(LAYOUTS)) for (const lang of site.languages) {
+    const html = render({ ...site, layout }, lang)
+    assert.ok(html.includes(`data-layout="${layout}"`), layout)
+    assert.equal(html.match(/<h1[ >]/g).length, 1, layout)
+    assert.equal(html.match(/<table class="hours"/g).length, 1, layout)
+    assert.equal(html.match(/data-status/g).length, 1, layout)
+    assert.equal(html.match(/<main/g).length, html.match(/<\/main>/g).length, layout)
+    for (const x of ["https://wa.me/", "tel:+", "google.com/maps", "₹1,450", "data-listen"]) assert.ok(html.includes(x), `${layout} ${lang}: ${x}`)
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+    assert.equal(new Set(ids).size, ids.length, `${layout}: repeated id`)
+  }
+  const menu = render({ ...site, layout: "menu", menu: { title: "Menu", groups: [{ name: "Rice", items: [{ name: "Curd rice", price: "₹60" }] }] } }, "en")
+  assert.ok(menu.includes("Curd rice") && menu.includes("₹1,450"), "offer items missing from the menu are still shown")
+})
+
+test("accents stay readable on every layout's own paper", () => {
+  for (const c of ["#d9a321", "#ffd400", "#7a3e1d", "#1f5f8b", "#e91e63", "#111111", "#f5f5f5"]) for (const l of Object.keys(LAYOUTS)) {
+    const p = palette(c, l)
+    assert.ok(contrast(p.accent, p.paper) >= 4.5, `${c} on ${l}`)
+    assert.ok(contrast("#5c5347", p.paper) >= 4.5, `muted text on ${l} ${c}`)
+  }
 })

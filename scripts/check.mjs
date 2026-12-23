@@ -22,7 +22,7 @@ import { createServer } from "node:http"
 import { join, resolve, extname, dirname, normalize } from "node:path"
 import { pathToFileURL } from "node:url"
 import { validate, noticesOf, pagesOf, tableNames, placeLabel } from "./build.mjs"
-import { lintCopy } from "./copy.mjs"
+import { lintCopy, unread } from "./copy.mjs"
 import { langFor, fill } from "./i18n.mjs"
 
 const KB = 1024
@@ -148,7 +148,7 @@ async function launch(pw) {
 // Runs inside the page: everything a phone visitor would trip over.
 function inspect() {
   const vw = document.documentElement.clientWidth
-  const out = { overflow: [], taps: [], contrast: [], fontErrors: 0, statusEmpty: false, h1Below: false }
+  const out = { overflow: [], taps: [], contrast: [], fontErrors: 0, fontUnused: [], statusEmpty: false, h1Below: false }
   for (const el of document.body.querySelectorAll("*")) {
     const r = el.getBoundingClientRect()
     if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== "fixed" && !el.closest("iframe")) out.overflow.push(el.tagName.toLowerCase() + (el.className ? "." + String(el.className).split(" ")[0] : ""))
@@ -195,6 +195,10 @@ function inspect() {
   }
   out.contrast = [...new Set(out.contrast)].slice(0, 5)
   out.fontErrors = [...document.fonts].filter((f) => f.status === "error").length
+  // A font can be sent and still never be used: every family the page's text asks for needs a loaded face.
+  const plain = (s) => s.replace(/["']/g, "").trim()
+  const loaded = new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => plain(f.family)))
+  out.fontUnused = [...new Set([document.body, document.querySelector("h1")].filter(Boolean).map((el) => plain(getComputedStyle(el).fontFamily.split(",")[0])))].filter((f) => !loaded.has(f))
   const st = document.querySelector("[data-status]")
   out.statusEmpty = !!st && !st.textContent.trim()
   const h1 = document.querySelector("h1")
@@ -240,6 +244,7 @@ export async function checkBrowser(site, dir) {
         if (r.taps.length) add("fail", where, "tap-size", `Too small to tap (44x44 px minimum): ${r.taps.slice(0, 5).join("; ")}.`)
         if (r.contrast.length) add("fail", where, "contrast", `Text too faint to read in sunlight: ${r.contrast.join("; ")}.`)
         if (r.fontErrors) add("fail", where, "font", `${r.fontErrors} font file(s) failed to load.`)
+        if (r.fontUnused.length) add("fail", where, "font", `The page shows a system font instead of ${r.fontUnused.join(" and ")}.`)
         if (r.statusEmpty) add("fail", where, "status", "The open-now line is empty; app.js did not run.")
         if (first.h1Below && w >= 390) add("warn", where, "name-below-fold", "The shop's name is not fully on the first screen.")
         if (errors.length) add("fail", where, "errors", errors.slice(0, 3).join(" | "))
@@ -334,6 +339,7 @@ export async function check(dir, { browser = true } = {}) {
   const found = [
     ...validate(site).map((m) => ({ level: "fail", field: "site.json", rule: "invalid", message: m })),
     ...lintCopy(site),
+    ...unread(site),
   ]
   const dist = join(dir, "dist")
   if (!existsSync(dist)) found.push({ level: "fail", field: "dist", rule: "not-built", message: "No dist/ folder: run scripts/build.mjs first." })

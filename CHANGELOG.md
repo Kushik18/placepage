@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+- Three layouts instead of one: `sign`, `menu` and `place`, each with its own structure, lettering and section order. The trade picks one; `layout` in `site.json` overrides it. **Rebuilding an existing restaurant, hotel, clinic or salon changes its look**: set `"layout": "sign"` to keep the old one.
+- Fixed: small text in Latin letters and Hindi showed in the phone's own font instead of Hind in current Chrome and Edge. Rebuild and publish again to fix a live site. The check now fails a page that does not use its fonts.
+- Fixed: photos in the gallery were shown far too tall when their size was known.
 - `publish.mjs`: a site online in one command with the user's own `gh` or `wrangler` login. Previews go to GitHub Pages, live sites to Cloudflare Pages; prints the link and the next step.
+- `publish.mjs` runs `check.mjs` after building and uploads nothing if it fails; it says so when the browser half could not run.
+- The copy rules catch filler phrases in Portuguese, Indonesian, Swahili, Hindi and Kannada, not only English.
+- `proofread` in `site.json`: the check warns about every language no native speaker has read yet.
 - `clients.mjs`: every client folder on one screen, with a to-do list (changed since publishing, not online, no pitch yet, holidays to ask about, no change in 60 days).
 - `docs/handoff.md`: domain ownership, hosting, the monthly plan, pricing and leaving cleanly.
 

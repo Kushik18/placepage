@@ -12,15 +12,15 @@ export const CARD = { width: 1200, height: 630 }
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
 
 /** The card as an HTML page, for a browser to photograph. `fonts` and `photo` are paths from the page. */
-export function renderShareCard(site, lang, { pal, fonts = "fonts/", photo = null } = {}) {
+export function renderShareCard(site, lang, { pal, display, fonts = "fonts/", photo = null } = {}) {
   const L = langFor(site, lang)
   const where = [t(site.address.locality, lang), t(site.address.city, lang)].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")
   const landmark = t(site.address.landmark, lang)
   return `<!doctype html>
 <html lang="${L.htmlLang}"><head><meta charset="utf-8">
 <style>
-  @font-face { font-family: D; src: url(${fonts}${L.script === "kannada" ? "baloo-tamma2-kannada-800" : L.script === "devanagari" ? "baloo2-devanagari-800" : "baloo2-latin-800"}.woff2); font-weight: 800; }
-  @font-face { font-family: D; src: url(${fonts}baloo2-latin-800.woff2); font-weight: 800; unicode-range: U+0000-00FF; }
+  @font-face { font-family: D; src: url(${fonts}${display[L.script] ?? display.latin}.woff2); font-weight: 400 800; }
+  @font-face { font-family: D; src: url(${fonts}${display.latin}.woff2); font-weight: 400 800; unicode-range: U+0000-00FF; }
   @font-face { font-family: T; src: url(${fonts}${L.script === "kannada" ? "noto-sans-kannada-var" : L.script === "devanagari" ? "hind-devanagari-600" : "hind-latin-600"}.woff2); font-weight: 600; }
   @font-face { font-family: T; src: url(${fonts}hind-latin-600.woff2); font-weight: 600; unicode-range: U+0000-00FF; }
   html, body { margin: 0; }
@@ -58,7 +58,7 @@ export function renderShareCard(site, lang, { pal, fonts = "fonts/", photo = nul
  * Draw every language's card into <out>/share/<lang>.jpg. Returns { lang: "share/<lang>.jpg" },
  * or {} without Playwright (the pages then share the shop's photo, if any).
  */
-export async function makeShareCards(site, out, { pal, photo = null } = {}) {
+export async function makeShareCards(site, out, { pal, display, photo = null } = {}) {
   let chromium
   try { ({ chromium } = await import(process.env.PLACEPAGE_PLAYWRIGHT ? pathToFileURL(process.env.PLACEPAGE_PLAYWRIGHT).href : "playwright")) } catch { return {} }
   let browser
@@ -70,7 +70,7 @@ export async function makeShareCards(site, out, { pal, photo = null } = {}) {
     const page = await browser.newPage({ viewport: CARD })
     for (const lang of site.languages) {
       const tmp = join(out, `share/.card-${lang}.html`)
-      await writeFile(tmp, renderShareCard(site, lang, { pal, fonts: "../fonts/", photo: photo ? `../photos/${basename(photo)}` : null }))
+      await writeFile(tmp, renderShareCard(site, lang, { pal, display, fonts: "../fonts/", photo: photo ? `../photos/${basename(photo)}` : null }))
       await page.goto(pathToFileURL(tmp).href)
       await page.waitForSelector("body[data-ready]")
       await page.screenshot({ path: join(out, "share", `${lang}.jpg`), type: "jpeg", quality: 84 })

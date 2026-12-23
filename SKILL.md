@@ -121,6 +121,8 @@ plain text or one value per language: `{ "pt": "...", "en": "..." }`. Full field
 | `currency` | `"AED"`, `"MXN"` | ISO code; required outside the tuned countries |
 | `labels` | `{ "es": { ... } }` | only for a language that is not built in; see below |
 | `languages` | `["pt", "en"]` | first one is the main page; others get `/en/`, `/sw/`... |
+| `layout` | `"menu"` | leave it out and the trade picks: `sign` (shop, service: the painted signboard, then prices), `menu` (restaurant: a colour panel that stays put beside the menu), `place` (hotel, clinic, salon: the photo, then the booking form or hours in a card). Set `"menu"` for a bakery, cafe or anyone people visit to read a list; two clients on one street should not get the same one if another fits |
+| `proofread` | `["pt"]` | languages a native speaker has read and approved. Add one only when the user says a real person did; never on your own |
 | `brand.color` | `"#1e3a8a"` | the signboard colour; text colour is chosen for contrast automatically |
 | `phone`, `whatsapp` | `"0712 345 678"`, `"+55 11 91234-5678"` | at least one; local or international form |
 | `whatsappMessage` | per language | optional prefilled message; default says they found the website |
@@ -166,7 +168,10 @@ for them:
   or "best doctor", in any language; add a `disclaimer`. The check fails a clinic page that
   breaks this.
 - **Every language is written, not machine-literal**: the Portuguese tagline should read as a
-  Brazilian would say it, the Swahili as a Nairobi shopkeeper would. Flag every translation for a native speaker's check.
+  Brazilian would say it, the Swahili as a Nairobi shopkeeper would. The check
+  catches filler in English, Portuguese, Indonesian, Swahili, Hindi and Kannada; in any other language, reread
+  the text for it yourself. It warns about every language not in `proofread`: ask the user to have the
+  owner read that page, and pass on what the warning says.
 
 ### 4. Build
 
@@ -195,14 +200,14 @@ node <skill>/scripts/check.mjs <business folder>
 
 The check reads the words (the rules above), the built HTML (titles, descriptions, images, links,
 page weight) and, when Playwright is installed (`npm i -D playwright`), opens every page in a
-real browser at 320, 390 and 1440 px: sideways scroll, buttons too small to tap, text too faint
+real browser at six widths from 320 to 1920 px, light and dark: sideways scroll, buttons too small to tap, text too faint
 to read, broken files, fonts, the page jumping while it loads. It ends with `CHECK: PASS` or
 `CHECK: FAIL`. Fix every FAIL in `site.json` (or the photos), build again and check again; read
 every WARN and fix it or tell the user why it stays. Never hand-edit `dist/`, and never change
 the check to make it pass.
 
 Then look at the screenshots it saves in `<business folder>/check/` (every language, phone and
-desktop), with your own eyes: the name fits on the signboard, the photos are the right way up and
+desktop), with your own eyes: the name fits, the layout suits the business, the photos are the right way up and
 show the shop, the open-now line is right for the current time where the shop is, the map shows the right
 place. Without Playwright, serve `dist/` (`npx serve dist`) and look at it at 390 px and at
 desktop width instead.
@@ -215,7 +220,8 @@ node <skill>/scripts/publish.mjs <business folder> --to github      # GitHub Pag
 node <skill>/scripts/publish.mjs <business folder> --dry-run        # what it would do
 ```
 
-It builds with the published link (or the site's own `domain`), uploads `dist/`, prints the link
+It builds with the published link (or the site's own `domain`), runs the check again and stops
+without uploading if anything FAILs, then uploads `dist/`, prints the link
 and writes `.publish.json`. It uses the user's own `gh` or `wrangler` login: if one is missing,
 tell the user to run `gh auth login` or `npx wrangler login` themself; never ask for a token.
 A live site defaults to Cloudflare because GitHub's docs say Pages is not meant as free hosting

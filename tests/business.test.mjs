@@ -1,9 +1,9 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, utimesSync } from "node:fs"
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, utimesSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
-import { slugOf, planPublish } from "../scripts/publish.mjs"
+import { slugOf, planPublish, publish } from "../scripts/publish.mjs"
 import { statusOf, clients, findSites } from "../scripts/clients.mjs"
 
 const padaria = JSON.parse(readFileSync(new URL("../examples/padaria-pinheiros/site.json", import.meta.url), "utf8"))
@@ -26,6 +26,24 @@ test("a preview goes to the user's GitHub Pages, a live site to Cloudflare", () 
   assert.equal(live.url, "https://padaria-pao-de-mel.pages.dev/")
   assert.throws(() => planPublish(padaria, { to: "github", dist: "d" }), /gh auth login/)
   assert.throws(() => planPublish(padaria, { to: "ftp", dist: "d" }), /github or cloudflare/)
+})
+
+test("publish checks the site first and uploads nothing when it fails", async () => {
+  const folder = (extra) => {
+    const dir = mkdtempSync(join(tmpdir(), "pp-publish-"))
+    writeFileSync(join(dir, "site.json"), JSON.stringify({ ...padaria, photos: [], ...extra }))
+    return dir
+  }
+  const ran = []
+  const opts = { to: "cloudflare", browser: false, exec: (s) => { ran.push(s.cmd); return "" } }
+  const bad = folder({ tagline: { pt: "TODO: tagline da padaria em Pinheiros", en: "TODO: a tagline for Pinheiros" } })
+  await assert.rejects(publish(bad, opts), /placeholder[\s\S]*CHECK: FAIL[\s\S]*Nothing was uploaded/)
+  assert.deepEqual(ran, [], "no upload command may run")
+  assert.ok(!existsSync(join(bad, ".publish.json")))
+  const good = folder({})
+  await publish(good, opts)
+  assert.deepEqual(ran, ["npx", "npx"])
+  assert.ok(existsSync(join(good, ".publish.json")))
 })
 
 test("statusOf puts what is out of date first", () => {

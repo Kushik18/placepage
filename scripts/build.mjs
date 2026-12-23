@@ -24,6 +24,20 @@ export { upiLink, normalizePhone }
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const TEMPLATE = join(ROOT, "template")
 
+// Three pages that are built differently, not one page in three colours. `display` is the font file
+// prefix per script; the layout's own CSS (template/layout-*.css) goes on top of style.css.
+//   sign   the shop's painted signboard, then the price list
+//   menu   a tall panel in the shop's colour that stays put while the menu scrolls beside it
+//   place  the photo and a serif name, with the booking form or the hours in a card
+export const LAYOUTS = {
+  sign: { fonts: /^baloo/, display: { latin: "baloo2-latin-800", devanagari: "baloo2-devanagari-800", kannada: "baloo-tamma2-kannada-800" } },
+  menu: { fonts: /^anek/, display: { latin: "anek-latin-700", devanagari: "anek-devanagari-700", kannada: "anek-kannada-700" } },
+  place: { fonts: /^tiro/, display: { latin: "tiro-latin-400", devanagari: "tiro-devanagari-400", kannada: "tiro-kannada-400" } },
+}
+const LAYOUT_FOR = { restaurant: "menu", hotel: "place", clinic: "place", salon: "place" }
+/** The page a business gets: its own choice, else the one that fits its trade. */
+export const layoutOf = (site) => site.layout ?? LAYOUT_FOR[site.trade] ?? "sign"
+
 // ---------- small pure helpers (exported for tests) ----------
 
 export const esc = (s) =>
@@ -67,15 +81,17 @@ const INK = "#1d1a15"
 const NIGHT = "#17140f" // the dark-mode page
 
 /** Derive the page palette from the shop's own colour, keeping text readable. */
-export function palette(brand) {
+export function palette(brand, layout = "sign") {
   if (!/^#[0-9a-f]{6}$/i.test(brand)) throw new Error(`brand.color must be a #rrggbb colour, got ${brand}`)
   const boardInk = contrast(brand, "#ffffff") >= contrast(brand, INK) ? "#ffffff" : INK
+  // The place page is tinted with the shop's colour; the menu page is plain white; the sign hangs on warm paper.
+  const paper = layout === "place" ? mix("#ffffff", brand, 0.07) : layout === "menu" ? "#ffffff" : PAPER
   let accent = brand
-  for (let i = 0; i < 20 && contrast(accent, PAPER) < 4.5; i++) accent = mix(accent, INK, 0.12)
+  for (let i = 0; i < 20 && contrast(accent, paper) < 4.5; i++) accent = mix(accent, INK, 0.12)
   // In dark mode links and buttons sit on a near-black page: lighten until they read.
   let accentDark = brand
   for (let i = 0; i < 20 && contrast(accentDark, NIGHT) < 4.5; i++) accentDark = mix(accentDark, "#ffffff", 0.12)
-  return { board: brand, boardInk, accent, accentDark, paper: PAPER, ink: INK, night: NIGHT }
+  return { board: brand, boardInk, accent, accentDark, paper, paper2: mix(paper, brand, 0.08), rule: mix(paper, brand, 0.22), ink: INK, night: NIGHT }
 }
 
 const SCHEMA_TYPES = { hotel: "LodgingBusiness", shop: "Store", clinic: "MedicalClinic", restaurant: "Restaurant", salon: "BeautySalon", service: "LocalBusiness" }
@@ -123,6 +139,7 @@ export function validate(site) {
   }
   if (site.preview != null) need(typeof site.preview?.by === "string" && site.preview.by.trim(), 'preview is { "by": "your name", "contact": "+91 ..." }: a preview says who made it')
   if (site.offer != null) need(Array.isArray(site.offer.items) && site.offer.items.every((it) => it && it.name), 'offer is { "items": [{ "name": ..., "price": ..., "note": ... }] }')
+  if (site.proofread != null) need(Array.isArray(site.proofread) && site.proofread.every((l) => site.languages?.includes(l)), 'proofread lists the languages a native speaker has read, from "languages", like ["pt"]')
   for (const l of site.languages ?? []) {
     if (LANGS[l]) continue
     const own = site.labels?.[l]
@@ -133,6 +150,7 @@ export function validate(site) {
     if (own.clock) need(["12", "24", "h", "dot"].includes(own.clock), `labels.${l}.clock is one of "12", "24", "h", "dot"`)
   }
   need(SCHEMA_TYPES[site.trade], `trade must be one of: ${Object.keys(SCHEMA_TYPES).join(", ")}`)
+  if (site.layout != null) need(LAYOUTS[site.layout], `layout is one of: ${Object.keys(LAYOUTS).join(", ")} (leave it out and the trade picks one)`)
   need(site.phone || site.whatsapp, "give a phone or a whatsapp number so visitors can reach the business")
   const country = site.country ?? "IN"
   const C = countryOf(site)
@@ -241,7 +259,7 @@ const BOOK = { stay: ["bookStay", "msgStay"], appointment: ["bookAppointment", "
  * A booking request with no server: the form writes the request out and opens WhatsApp with it
  * (template/app.js). The message lines are the visible field labels, so it reads in the page's language.
  */
-function bookingSection(site, lang, L, name) {
+function bookingForm(site, lang, L, name) {
   const bk = site.booking
   if (!bk || !site.whatsapp) return ""
   const field = (id, label, input, line) => `<p class="field"${line ? ` data-line="${esc(line)}"` : ""}><label for="bk-${id}">${esc(label)}</label>${input}</p>`
@@ -255,17 +273,12 @@ function bookingSection(site, lang, L, name) {
       ...(bk.services ? [field("service", L.service, `<select id="bk-service" name="service">${bk.services.map((s) => `<option>${esc(t(s, lang))}</option>`).join("")}<option>${esc(L.anyService)}</option></select>`)] : [])],
   }[bk.kind]
   const [heading, intro] = BOOK[bk.kind]
-  return `
-  <section class="book side" id="book" aria-labelledby="book-h">
-    <div class="wrap">
-      <h2 id="book-h">${esc(L[heading])}</h2>
+  return `<h2 id="book-h">${esc(L[heading])}</h2>
       <form class="book-form" data-book data-to="${esc(normalizePhone(site.whatsapp, site.country ?? "IN") ?? "")}" data-intro="${esc(fill(L[intro], { name }))}">
         <div class="fields">${fields.join("")}${field("name", L.yourName, text("name", "text", ' autocomplete="name" maxlength="60"'), L.nameLine)}</div>
         <p class="book-send"><button class="btn btn-wa" type="submit">${ICON.whatsapp}<span>${esc(L.sendRequest)}</span></button></p>
         <p class="book-note">${esc(L.bookNote)}</p>
-      </form>
-    </div>
-  </section>`
+      </form>`
 }
 
 /** Every page the site has: [lang, folder, kind]. The menu page sits under each language's folder. */
@@ -361,7 +374,8 @@ export function render(site, lang, { pageUrl, sizes = {}, kind = "home", share =
   const L = langFor(site, lang)
   const name = t(site.name, lang)
   const tagline = t(site.tagline, lang)
-  const pal = palette(site.brand?.color ?? "#b3261e")
+  const layout = layoutOf(site)
+  const pal = palette(site.brand?.color ?? "#b3261e", layout)
   const isMenu = kind === "menu"
   const sub = isMenu ? "menu/" : ""
   const base = (pagePath(site, lang) ? "../" : "") + (isMenu ? "../" : "")
@@ -401,7 +415,13 @@ export function render(site, lang, { pageUrl, sizes = {}, kind = "home", share =
     </div>
   </section>` : ""
 
-  const booking = bookingSection(site, lang, L, name)
+  const form = bookingForm(site, lang, L, name)
+  const booking = form ? `
+  <section class="book side" id="book" aria-labelledby="book-h">
+    <div class="wrap">
+      ${form}
+    </div>
+  </section>` : ""
   const gallery = more.length ? `
   <section class="photos" aria-labelledby="photos-h">
     <div class="wrap">
@@ -430,8 +450,107 @@ export function render(site, lang, { pageUrl, sizes = {}, kind = "home", share =
     `<link rel="alternate" hreflang="${langFor(site, l).htmlLang}" href="${esc(new URL(pagePath(site, l) + sub, site.domain).href)}">`).join("") : ""
   const title = isMenu ? [...`${menuTitle} · ${name}`].length <= 60 ? `${menuTitle} · ${name}` : menuTitle : pageTitle(name, t(site.address.locality, lang), t(site.address.city, lang))
 
+  const find = `<h2 id="visit-h">${esc(L.visit)}</h2>
+        <address>${address.map(esc).join("<br>")}</address>
+        ${site.address.landmark ? `<p class="landmark">${ICON.route}<span>${esc(t(site.address.landmark, lang))}</span></p>` : ""}
+        ${site.address.way ? `<ol class="way">${site.address.way.map((s) => `<li>${esc(t(s, lang))}</li>`).join("")}</ol>` : ""}
+        <p class="visit-actions"><a class="btn btn-board" href="${esc(links.directions)}" rel="noopener">${ICON.route}<span>${esc(L.directions)}</span></a>${L.listen ? `<button class="btn btn-quiet" type="button" data-listen data-stop="${esc(L.stopListening)}" hidden>${ICON.sound}<span>${esc(L.listen)}</span></button>` : ""}</p>`
+  const times = hoursTable(site, L) + closuresList(site, lang, L)
+  const visit = `<section class="visit" aria-labelledby="visit-h">
+    <div class="wrap visit-grid">
+      <div>
+        ${find}
+        ${times}
+      </div>
+      <div>${mapBlock(site, L)}</div>
+    </div>
+  </section>`
+  const waButton = wa ? `<a class="btn btn-wa" href="${esc(wa)}">${ICON.whatsapp}<span>${esc(L.whatsapp)}</span></a>` : ""
+  const callButton = (cls) => tel ? `<a class="btn ${cls}" href="${esc(tel)}">${ICON.phone}<span>${esc(L.call)}</span></a>` : ""
+
+  /** The menu layout: the panel, then a taste of every group of the menu, then the rest of the page. */
+  const menuHome = () => {
+    const inMenu = new Set((site.menu?.groups ?? []).flatMap((g) => g.items.map((it) => t(it.name, lang))))
+    const extra = (site.offer?.items ?? []).filter((it) => !inMenu.has(t(it.name, lang)))
+    const groups = [...(extra.length ? [{ name: site.menu ? site.offer.title : null, items: extra }] : []), ...(site.menu?.groups ?? []).map((g) => ({ ...g, items: g.items.slice(0, 5) }))]
+    const list = groups.length ? `
+      <section class="offer" aria-labelledby="offer-h">
+        <div class="wrap">
+          <h2 id="offer-h">${esc(menuTitle || t(site.offer?.title, lang) || L.offer)}</h2>
+          <div class="card-groups${groups.length === 1 ? " one" : ""}">${groups.map((g) => `
+            <div class="card-group">${g.name ? `<h3>${esc(t(g.name, lang))}</h3>` : ""}${g.note ? `<p class="card-note">${esc(t(g.note, lang))}</p>` : ""}
+              <ul class="pricelist">${priceItems(g.items, lang)}
+              </ul>
+            </div>`).join("")}
+          </div>
+          ${site.menu ? `<p class="more"><a class="btn btn-board" href="menu/">${esc(L.fullList)}${ICON.arrow}</a></p>` : ""}
+        </div>
+      </section>` : ""
+    return `
+  <div class="split">
+    <section class="panel${lead ? " has-photo" : ""}">
+      ${langSwitch}
+      ${lead ? `<figure class="panel-photo">${photo(lead, "", true)}</figure>` : ""}
+      <div class="panel-main" data-enter>
+        <h1>${esc(name)}</h1>
+        ${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ""}
+        ${status}
+        <p class="actions">${waButton}${site.booking ? `<a class="btn btn-on-board btn-book" href="#book"><span>${esc(L[BOOK[site.booking.kind][0]])}</span></a>` : callButton("btn-on-board")}</p>
+      </div>
+      <div class="panel-foot" aria-hidden="true">
+        <p>${address.map(esc).join("<br>")}</p>
+        ${site.phone || site.whatsapp ? `<p class="board-phone">${esc(site.phone || site.whatsapp)}</p>` : ""}
+      </div>
+    </section>
+    <div class="flow">${list}${booking}${gallery}
+      ${visit}
+      ${pay}
+      ${reviews}
+    </div>
+  </div>
+</main>`
+  }
+
+  /** The place layout: photo, serif name, and what a guest needs next (the form, the hours, else the address) in a card. */
+  const placeHome = () => {
+    const card = form ? form : times ? times : `<p class="board-address">${address.map(esc).join("<br>")}</p>${site.phone || site.whatsapp ? `<p class="board-phone">${esc(site.phone || site.whatsapp)}</p>` : ""}`
+    const tiles = shortList.length && shortList.length <= 6 && !site.menu
+    return `
+  <section class="place-hero${lead ? " has-photo" : ""}">
+    ${lead ? `<figure class="place-photo">${photo(lead, "", true)}</figure>` : ""}
+    <div class="wrap place-top">
+      <div class="place-intro" data-enter>
+        <h1>${esc(name)}</h1>
+        ${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ""}
+        ${status}
+        <p class="actions">${waButton}${callButton("btn-quiet")}</p>
+      </div>
+      <div class="place-card"${form ? ' id="book" role="group" aria-labelledby="book-h"' : ""}>${card}</div>
+    </div>
+  </section>${gallery}${tiles ? `
+  <section class="offer" aria-labelledby="offer-h">
+    <div class="wrap">
+      <h2 id="offer-h">${esc(t(site.offer?.title, lang) || L.offer)}</h2>
+      <ul class="tiles">${priceItems(shortList, lang)}
+      </ul>
+    </div>
+  </section>` : offer}
+  <section class="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <div class="place-visit">
+        <div>${find}</div>
+        ${form && times ? `<div>${times}</div>` : ""}
+      </div>
+      ${mapBlock(site, L)}
+    </div>
+  </section>
+  ${pay}
+  ${reviews}
+</main>`
+  }
+
   return `<!doctype html>
-<html lang="${L.htmlLang}" data-script="${L.script}">
+<html lang="${L.htmlLang}" data-script="${L.script}" data-layout="${layout}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -452,22 +571,22 @@ ${pageUrl ? `<meta property="og:url" content="${esc(pageUrl)}">\n<meta property=
 <meta property="og:image:alt" content="${esc([name, tagline].filter(Boolean).join(": "))}">
 <meta name="twitter:card" content="summary_large_image">` : lead && pageUrl ? `
 <meta property="og:image" content="${esc(new URL(`photos/${basename(lead.src)}`, site.domain).href)}">` : ""}
-<link rel="preload" href="${base}fonts/${L.script === "kannada" ? "baloo-tamma2-kannada-800" : L.script === "devanagari" ? "baloo2-devanagari-800" : "baloo2-latin-800"}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}fonts/${LAYOUTS[layout].display[L.script] ?? LAYOUTS[layout].display.latin}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${base}fonts/${L.script === "kannada" ? "noto-sans-kannada-var" : L.script === "devanagari" ? "hind-devanagari-400" : "hind-latin-400"}.woff2" as="font" type="font/woff2" crossorigin>
 ${(noticesOf(site).length || site.preview) && L.script !== "kannada" ? `<link rel="preload" href="${base}fonts/${L.script === "devanagari" ? "hind-devanagari-600" : "hind-latin-600"}.woff2" as="font" type="font/woff2" crossorigin>` : ""}
 <link rel="stylesheet" href="${base}style.css">
-<style>:root{--board:${pal.board};--board-ink:${pal.boardInk};--accent:${pal.accent}}@media (prefers-color-scheme:dark){:root{--accent:${pal.accentDark}}}</style>
+<style>:root{--board:${pal.board};--board-ink:${pal.boardInk};--accent:${pal.accent}}@media (prefers-color-scheme:dark){:root{--accent:${pal.accentDark}}}${layout === "sign" ? "" : `@media (prefers-color-scheme:light){:root{--paper:${pal.paper};--paper-2:${pal.paper2};--rule:${pal.rule}}}`}</style>
 ${isMenu || site.preview ? "" : `<script type="application/ld+json">${jsonLd(site, lang, pageUrl).replace(/</g, "\\u003c")}</script>`}
 </head>
 <body>
 <a class="skip" href="#main">${esc(L.skip)}</a>${site.preview ? `
 <p class="preview-bar">${esc(fill(L.previewBar, { name, by: site.preview.by }))}${site.preview.contact ? ` · ${esc(site.preview.contact)}` : ""}</p>` : ""}${noticesOf(site).map((n) => `
 <p class="notice" data-notice${n.from ? ` data-from="${n.from}"` : ""}${n.until ? ` data-until="${n.until}"` : ""}${n.from || n.until ? " hidden" : ""}>${esc(t(n.text, lang))}</p>${n.from || n.until ? `<script>(function(n){var d=new Intl.DateTimeFormat("en-CA",{timeZone:${JSON.stringify(timeZoneOf(site))}}).format(new Date());if((!n.dataset.from||n.dataset.from<=d)&&(!n.dataset.until||d<=n.dataset.until))n.hidden=false})(document.currentScript.previousElementSibling)</script>` : ""}`).join("")}
-<header class="top wrap">
+${layout === "menu" && !isMenu ? "" : `<header class="top wrap">
   ${isMenu ? `<a class="mark" href="${home}">${esc(name)}</a>` : `<span class="mark">${esc(name)}</span>`}
   ${langSwitch}
 </header>
-<main id="main">${site.tables ? `
+`}<main id="main">${site.tables ? `
   <p class="table-note" data-table hidden></p>` : ""}${isMenu ? `
   <section class="hero menu-hero">
     <div class="wrap">
@@ -481,7 +600,7 @@ ${isMenu || site.preview ? "" : `<script type="application/ld+json">${jsonLd(sit
       </div>
     </div>
   </section>${menuMain(site, lang, L)}
-</main>` : `
+</main>` : layout === "menu" ? menuHome() : layout === "place" ? placeHome() : `
   <section class="hero">
     <div class="wrap hero-grid${lead ? "" : " solo"}">
       <div class="board" data-enter>
@@ -505,20 +624,7 @@ ${isMenu || site.preview ? "" : `<script type="application/ld+json">${jsonLd(sit
   ${booking}
   ${offer}
   ${gallery}
-  <section class="visit" aria-labelledby="visit-h">
-    <div class="wrap visit-grid">
-      <div>
-        <h2 id="visit-h">${esc(L.visit)}</h2>
-        <address>${address.map(esc).join("<br>")}</address>
-        ${site.address.landmark ? `<p class="landmark">${ICON.route}<span>${esc(t(site.address.landmark, lang))}</span></p>` : ""}
-        ${site.address.way ? `<ol class="way">${site.address.way.map((s) => `<li>${esc(t(s, lang))}</li>`).join("")}</ol>` : ""}
-        <p class="visit-actions"><a class="btn btn-board" href="${esc(links.directions)}" rel="noopener">${ICON.route}<span>${esc(L.directions)}</span></a>${L.listen ? `<button class="btn btn-quiet" type="button" data-listen data-stop="${esc(L.stopListening)}" hidden>${ICON.sound}<span>${esc(L.listen)}</span></button>` : ""}</p>
-        ${hoursTable(site, L)}
-        ${closuresList(site, lang, L)}
-      </div>
-      <div>${mapBlock(site, L)}</div>
-    </div>
-  </section>
+  ${visit}
   ${pay}
   ${reviews}
 </main>`}
@@ -708,9 +814,16 @@ export async function build(dir, { domain } = {}) {
   await mkdir(join(out, "photos"), { recursive: true })
   await mkdir(join(out, "fonts"), { recursive: true })
 
-  for (const f of ["style.css", "app.js"]) await copyFile(join(TEMPLATE, f), join(out, f))
+  await copyFile(join(TEMPLATE, "app.js"), join(out, "app.js"))
+  // One stylesheet per site: the shared rules, then the layout's own. The sign's lettering stays out of the other two.
+  const layout = layoutOf(site)
+  const css = (await readFile(join(TEMPLATE, "style.css"), "utf8")).split("\n")
+  await writeFile(join(out, "style.css"), layout === "sign" ? css.join("\n")
+    : css.filter((line) => !line.includes("fonts/baloo")).join("\n") + "\n" + (await readFile(join(TEMPLATE, `layout-${layout}.css`), "utf8")))
   const scripts = new Set(["latin", ...site.languages.map((l) => langFor(site, l).script)])
+  const others = Object.values(LAYOUTS).filter((l) => l !== LAYOUTS[layout]).map((l) => l.fonts)
   for (const f of await readdir(join(TEMPLATE, "fonts"))) {
+    if (others.some((re) => re.test(f))) continue
     if ([...scripts].some((s) => f.includes(`-${s}-`)) || f.includes("-vietnamese-")) await copyFile(join(TEMPLATE, "fonts", f), join(out, "fonts", f))
   }
 
@@ -724,7 +837,7 @@ export async function build(dir, { domain } = {}) {
   }
 
   // The link preview picture. Without a domain, shared links cannot show one, so do not draw it.
-  const share = site.domain ? await makeShareCards(site, out, { pal: palette(site.brand?.color ?? "#b3261e"), photo: site.photos?.[0]?.src }) : {}
+  const share = site.domain ? await makeShareCards(site, out, { pal: palette(site.brand?.color ?? "#b3261e"), display: LAYOUTS[layout].display, photo: site.photos?.[0]?.src }) : {}
   for (const f of Object.values(share)) report.push(`${f} (the picture shown when the link is shared)`)
   if (site.domain && !Object.keys(share).length) report.push("No share card: install Playwright (npm i -D playwright) so shared links show the shop's card")
 

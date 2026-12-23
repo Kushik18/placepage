@@ -7,8 +7,8 @@
  *   node scripts/publish.mjs <folder> --to github          the owner's live site on GitHub Pages anyway
  *   node scripts/publish.mjs <folder> --dry-run            print what it would do, change nothing
  *
- * It builds the folder with the right link (so the QR code and share card point to it), uploads
- * dist/, and writes <folder>/.publish.json ({ to, url, at }), which clients.mjs reads. Run it again
+ * It builds the folder with the right link (so the QR code and share card point to it), runs
+ * check.mjs on the result and stops there if anything FAILs, uploads dist/, and writes <folder>/.publish.json ({ to, url, at }), which clients.mjs reads. Run it again
  * after every change: it replaces what is online.
  *
  * Where: a preview goes to GitHub Pages, a public repository named <shop>-preview on the user's
@@ -25,6 +25,7 @@ import { spawnSync } from "node:child_process"
 import { pathToFileURL } from "node:url"
 import { t } from "./i18n.mjs"
 import { build } from "./build.mjs"
+import { check } from "./check.mjs"
 
 /** A repository / project name from the shop's name: "Padaria Pão de Mel" -> "padaria-pao-de-mel". */
 export function slugOf(site) {
@@ -74,18 +75,32 @@ function run({ cmd, args, cwd, ok }) {
   return out
 }
 
-export async function publish(dir, { to, dryRun = false } = {}) {
+/** Check the built site; throw on any FAIL, so nothing that fails goes online. */
+async function gate(dir, browser) {
+  console.log("Checking the site before it goes online (can take a minute or two)...")
+  const { found, browser: ran, shots } = await check(dir, { browser })
+  const fails = found.filter((f) => f.level === "fail")
+  const line = (f) => `  ${f.level.toUpperCase().padEnd(4)} ${f.field}  [${f.rule}]  ${f.message}`
+  if (fails.length) throw new Error(`${fails.map(line).join("\n")}\nCHECK: FAIL (${fails.length} to fix). Nothing was uploaded. Fix these, then publish again.`)
+  const warns = found.filter((f) => f.level === "warn")
+  for (const f of warns) console.log(line(f))
+  if (ran === "unavailable") console.log("  WARNING: only half checked. Phone layout, tap sizes, contrast and the booking form were NOT tested: install Playwright (npm i -D playwright).")
+  console.log(`CHECK: PASS (${warns.length} to review)${shots ? `. Screenshots: ${shots}` : ""}`)
+}
+
+// exec and browser are for the tests: a fake runner, and no browser.
+export async function publish(dir, { to, dryRun = false, exec = run, browser = true } = {}) {
   const site = JSON.parse(await readFile(join(dir, "site.json"), "utf8"))
   to ??= site.preview ? "github" : "cloudflare"
   let owner = null
   if (to === "github") {
-    try { owner = run({ cmd: "gh", args: ["api", "user", "-q", ".login"] }).trim() } catch (e) { if (!dryRun) throw new Error("GitHub needs your login: run `gh auth login` first\n" + e.message); owner = "<your-github-login>" }
+    try { owner = exec({ cmd: "gh", args: ["api", "user", "-q", ".login"] }).trim() } catch (e) { if (!dryRun) throw new Error("GitHub needs your login: run `gh auth login` first\n" + e.message); owner = "<your-github-login>" }
   }
   const probe = planPublish(site, { to, owner, dist: "dist" })
   // A live site with its own domain keeps it; otherwise the pages point to where they are published.
   const domain = !site.preview && site.domain ? site.domain : probe.url
   if (dryRun) {
-    console.log(`Would build ${dir} for ${domain}, then:`)
+    console.log(`Would build ${dir} for ${domain}, check it (a FAIL stops here), then:`)
     for (const s of probe.steps) console.log(`  ${s.cmd} ${s.args.join(" ")}`)
     console.log(`Link: ${probe.url}`)
     return probe
@@ -93,12 +108,13 @@ export async function publish(dir, { to, dryRun = false } = {}) {
   const { report } = await build(dir, { domain })
   // Show what the build could not do (a share card without Playwright, a photo it could not shrink).
   for (const r of report.filter((r) => /^No |install|could not|too big/i.test(r))) console.log("  " + r)
+  await gate(dir, browser)
   const tmp = await mkdtemp(join(tmpdir(), "placepage-"))
   try {
     await cp(join(dir, "dist"), tmp, { recursive: true })
     await writeFile(join(tmp, ".nojekyll"), "")
     const plan = planPublish(site, { to, owner, dist: tmp })
-    for (const s of plan.steps) run(s)
+    for (const s of plan.steps) exec(s)
     await writeFile(join(dir, ".publish.json"), JSON.stringify({ to: plan.to, url: plan.url, at: new Date().toISOString() }, null, 2) + "\n")
     return plan
   } finally {

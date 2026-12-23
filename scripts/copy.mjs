@@ -4,7 +4,9 @@
 import { t } from "./i18n.mjs"
 
 // Phrases that could describe any shop on earth. They tell a customer nothing.
-const EMPTY = [
+// One list per language; a language without a list is not checked for filler.
+// Hindi and Kannada have no \b: JavaScript's word boundary only knows Latin letters.
+const EMPTY = { en: [
   /one[- ]stop(?: shop| destination| solution)?/i, /your trusted (?:partner|destination|store|shop)/i,
   /world[- ]class/i, /second to none/i, /top[- ]notch/i, /unparall?ell?ed/i, /unmatched/i,
   /look no further/i, /we pride ourselves/i, /(?:committed|dedicated) to (?:excellence|quality)/i,
@@ -13,7 +15,26 @@ const EMPTY = [
   /\bnestled\b/i, /\bone and only\b/i, /\bpremium quality\b/i, /\bhighest quality\b/i,
   /\bbest[- ]in[- ]class\b/i, /\bsolutions?\b/i, /\bwide range of\b/i, /\bvast range of\b/i,
   /\band (?:much )?more\b/i, /\betc\.?$/i,
-]
+], pt: [
+  /parceir[oa]s? (?:de|da sua) confiança/i, /tudo (?:o )?(?:que|de que) você precisa/i, /(?:tudo )?em um só lugar/i,
+  /\bampla (?:variedade|gama)\b/i, /\bgrande variedade\b/i, /\bsolu(?:ção|ções)\b/i, /qualidade (?:em que você pode confiar|garantida|incomparável|superior)/i,
+  /(?:compromisso|comprometidos?) com (?:a )?(?:qualidade|excelência)/i, /\bexcelência\b/i, /\bde primeira linha\b/i,
+  /satisfação do cliente/i, /experiência (?:única|inesquecível|incomparável)/i, /\bincomparáve(?:l|is)\b/i, /\be muito mais\b/i, /\betc\.?$/i,
+], id: [
+  /(?:mitra|partner|toko|tempat) terpercaya/i, /\bsolusi\b/i, /\bberbagai (?:macam|jenis|pilihan)\b/i, /kualitas (?:terjamin|premium|tinggi|unggul)/i,
+  /\bberkualitas(?: tinggi)?\b/i, /kepuasan (?:pelanggan|anda)/i, /pengalaman (?:tak terlupakan|terbaik|yang berbeda)/i,
+  /\bkelas dunia\b/i, /(?:semua|segala) kebutuhan anda/i, /\bdan (?:masih )?(?:banyak )?lagi\b/i, /\bdan lain[- ]lain\b/i, /\b(?:dll|dsb)\.?$/i,
+], sw: [
+  /(?:mshirika|duka) (?:wako |lako )?(?:wa |la )?(?:kuaminika|unayemwamini|unaloliamini)/i, /\bsuluhisho\b/i, /\bubora wa (?:hali ya )?juu\b/i,
+  /\bubora unao(?:u)?amini/i, /\baina mbalimbali\b/i, /mahitaji yako yote/i, /\bkiwango cha (?:juu|kimataifa)\b/i,
+  /kuridhika kwa (?:wateja|mteja)/i, /\bna (?:mengi|mengine mengi|vingine vingi|zaidi)\b/i, /\bn\.?k\.?$/i,
+], hi: [
+  /भरोसेमंद (?:साथी|पार्टनर|दुकान|नाम)/, /विश्वसनीय (?:साथी|नाम)/, /समाधान/, /एक ही (?:जगह|छत के नीचे)/, /(?:उच्च|बेहतरीन|उत्तम|सर्वोत्तम) (?:गुणवत्ता|क्वालिटी)/,
+  /विस्तृत (?:श्रृंखला|रेंज)/, /विश्व ?स्तरीय/, /ग्राहकों? की संतुष्टि/, /(?:सभी|हर) ज़?रूरत/, /और (?:भी )?बहुत कुछ/, /(?:इत्यादि|आदि)[।.]?$/,
+], kn: [
+  /(?:ವಿಶ್ವಾಸಾರ್ಹ|ನಂಬಿಕಸ್ತ|ನಂಬಿಕೆಯ) (?:ಪಾಲುದಾರ|ಅಂಗಡಿ|ಹೆಸರು|ಸಂಗಾತಿ)/, /ಪರಿಹಾರಗಳು/, /ಒಂದೇ (?:ಕಡೆ|ಸೂರಿನಡಿ|ಜಾಗದಲ್ಲಿ|ಸ್ಥಳದಲ್ಲಿ)/, /(?:ಉತ್ತಮ|ಉನ್ನತ|ಶ್ರೇಷ್ಠ) ಗುಣಮಟ್ಟ/,
+  /ವಿಶ್ವ ?ದರ್ಜೆ/, /ಗ್ರಾಹಕರ (?:ತೃಪ್ತಿ|ಸಂತೃಪ್ತಿ)/, /(?:ಎಲ್ಲಾ|ಎಲ್ಲ) ಅಗತ್ಯ/, /ಇನ್ನೂ (?:ಹಲವು|ಹೆಚ್ಚು|ಅನೇಕ)/, /(?:ಇತ್ಯಾದಿ|ಮುಂತಾದವು)[.]?$/,
+] }
 
 // Claims a customer cannot check and a competitor can complain about.
 const UNPROVEN = [
@@ -108,7 +129,7 @@ export function lintCopy(site) {
         hit("warn", field, "unproven", `"${m[0]}" is a claim a customer can't check. Keep it only if the owner can prove it; a fact beats it ("since 1998", "3 branches").`)
       }
     }
-    if (lang === "en") for (const re of EMPTY) {
+    for (const re of EMPTY[lang.toLowerCase().split("-")[0]] ?? []) {
       const m = s.match(re)
       if (m) hit("warn", field, "empty-phrase", `"${m[0]}" could describe any shop. Name the thing instead (the brands, the dishes, the services).`)
     }
@@ -149,4 +170,11 @@ export function lintCopy(site) {
   }
   if (clinic && !site.disclaimer) hit("fail", "disclaimer", "clinic-disclaimer", "Clinics need a short disclaimer: results vary, and the page is not medical advice.")
   return found
+}
+
+/** Languages no native speaker has read yet. Only a person can check a translation, so "proofread" records that one did. */
+export function unread(site) {
+  if (site.preview) return [] // a draft: the owner reads it before it becomes their site
+  return (site.languages ?? []).filter((l) => !/^en\b/i.test(l) && !(site.proofread ?? []).includes(l))
+    .map((l) => ({ level: "warn", field: `language ${l}`, rule: "not-proofread", message: `No native speaker has read the "${l}" page. Have the owner read it on their phone, fix what they say, then add "${l}" to "proofread" in site.json.` }))
 }
