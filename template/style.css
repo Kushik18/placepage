@@ -231,6 +231,7 @@ main > section + section { border-top: 1px solid var(--rule); }
   .top:has(.langs) span.mark { display: none; }
   .top:has(.langs):has(span.mark) { justify-content: flex-end; }
   .gallery { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .gallery img:first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 2 / 1; } /* an odd one out leads, instead of leaving a hole */
 }
 
 /* ---- the one moment: the board is painted in on arrival ---- */

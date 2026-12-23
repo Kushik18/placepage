@@ -21,6 +21,8 @@ import { contrast, palette } from "./build.mjs"
 
 const IN = new Set([".jpg", ".jpeg", ".png", ".webp"])
 const MAX = 1600
+const HEAVY = 380 * 1024 // the check warns at 400 KB; leaves and crowds need more squeezing than a wall
+const QUALITIES = [80, 72, 64, 56]
 
 // ---------- colour ----------
 
@@ -90,7 +92,7 @@ async function page() {
 async function inBrowser(buf, { crop, max, pixels }) {
   const p = await page()
   try {
-    return await p.evaluate(async ({ b64, crop, max, pixels }) => {
+    return await p.evaluate(async ({ b64, crop, max, pixels, heavy, qualities }) => {
       const blob = await (await fetch("data:application/octet-stream;base64," + b64)).blob()
       const img = await createImageBitmap(blob, { imageOrientation: "from-image" })
       const [l, t, w, h] = crop ?? [0, 0, 1, 1]
@@ -101,11 +103,12 @@ async function inBrowser(buf, { crop, max, pixels }) {
       g.imageSmoothingQuality = "high"
       g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height)
       if (pixels) return { width: c.width, height: c.height, data: Array.from(g.getImageData(0, 0, c.width, c.height).data) }
-      const out = new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality: 0.8 })).arrayBuffer())
+      let out
+      for (const q of qualities) { out = new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality: q / 100 })).arrayBuffer()); if (out.length <= heavy) break }
       let s = ""
       for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode(...out.subarray(i, i + 0x8000))
       return { width: c.width, height: c.height, b64: btoa(s) }
-    }, { b64: buf.toString("base64"), crop, max, pixels })
+    }, { b64: buf.toString("base64"), crop, max, pixels, heavy: HEAVY, qualities: QUALITIES })
   } finally { await p.close() }
 }
 
@@ -118,7 +121,9 @@ export async function prepPhoto(buf, crop = null) {
       const up = await img.toBuffer(), { width, height } = await sh(up).metadata()
       img = sh(up).extract({ left: Math.round(crop[0] * width), top: Math.round(crop[1] * height), width: Math.round(crop[2] * width), height: Math.round(crop[3] * height) })
     }
-    const { data, info } = await img.resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toBuffer({ resolveWithObject: true })
+    img = img.resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true })
+    let data, info
+    for (const quality of QUALITIES) { ({ data, info } = await img.clone().jpeg({ quality, mozjpeg: true }).toBuffer({ resolveWithObject: true })); if (data.length <= HEAVY) break }
     return { buf: data, width: info.width, height: info.height }
   }
   const r = await inBrowser(buf, { max: MAX, crop })

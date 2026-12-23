@@ -41,5 +41,11 @@
   "pay": {
     "bank": { "bank": "Bank Contoh", "accountName": "Wisma Melati", "accountNumber": "0000000000" }
   },
+  "photos": [
+    { "src": "photos/halaman.jpg", "alt": { "id": "Rumah kayu beratap genteng merah di taman yang hijau", "en": "A wooden house with a red-tiled roof in a green garden" } },
+    { "src": "photos/kamar-ac.jpg", "alt": { "id": "Kamar AC dengan ranjang besar dan bangku kayu", "en": "The air-conditioned room, with a large bed and a wooden bench" } },
+    { "src": "photos/kamar-keluarga.jpg", "alt": { "id": "Kamar keluarga dengan dua ranjang", "en": "The family room, with two beds" } },
+    { "src": "photos/sarapan.jpg", "alt": { "id": "Sarapan nasi, ayam, tempe, tahu, lalapan, dan sambal", "en": "Breakfast: rice, chicken, tempeh, tofu, greens and sambal" } }
+  ],
   "domain": "https://wisma-melati.example/"
 }

@@ -309,6 +309,12 @@
       }
     ]
   },
+  "photos": [
+    { "src": "photos/pao-frances.jpg", "alt": { "pt": "Pão francês aberto ao meio, com o miolo branco", "en": "French rolls torn open, with white crumb" } },
+    { "src": "photos/vitrine.jpg", "alt": { "pt": "Vitrine com cestos de pães doces e salgados", "en": "The counter, with baskets of sweet and savoury rolls" } },
+    { "src": "photos/bolo.jpg", "alt": { "pt": "Fatia de bolo com cobertura ao lado de um café com leite", "en": "A slice of iced cake beside a milky coffee" } },
+    { "src": "photos/pingado.jpg", "alt": { "pt": "Pingado em xícara branca sobre a mesa de madeira", "en": "A coffee with a dash of milk in a white cup on a wooden table" } }
+  ],
   "domain": "https://padaria-paodemel.example/",
   "tables": {
     "kind": "table",

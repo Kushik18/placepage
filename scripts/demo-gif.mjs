@@ -112,3 +112,4 @@ execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0"
   "fps=12,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", gif])
 await rm(videos, { recursive: true, force: true })
 console.log(`Wrote ${gif}`)
+process.exit(0) // a kept-alive connection can hold the server open

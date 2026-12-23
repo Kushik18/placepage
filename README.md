@@ -22,7 +22,7 @@ Works for shops, cafes, restaurants, guesthouses, clinics, salons and services *
 |---|
 | ![Portuguese, Swahili and Kannada pages on a phone](docs/phones.jpg) |
 
-*All the shops are made up: [padaria-pinheiros](examples/padaria-pinheiros/site.json), [baraka-hardware](examples/baraka-hardware/site.json), [ravi-stores](examples/ravi-stores/site.json), [wisma-melati](examples/wisma-melati/site.json). Their numbers and payment details are zeros on purpose.*
+*All the shops are made up: [padaria-pinheiros](examples/padaria-pinheiros/site.json), [baraka-hardware](examples/baraka-hardware/site.json), [ravi-stores](examples/ravi-stores/site.json), [wisma-melati](examples/wisma-melati/site.json). Their numbers and payment details are zeros on purpose, and the bakery's and guesthouse's photos are [free-licence stand-ins](examples/PHOTOS.md). A real site uses the owner's own photos.*
 
 ## What the site does
 
@@ -205,6 +205,8 @@ The QR encoder is checked against OpenCV's reader while developing; the browser 
 ## Credits
 
 **Fonts:** Baloo 2, Baloo Tamma 2 and Anek by Ek Type, Tiro Devanagari Hindi and Tiro Kannada by Tiro Typeworks, Hind by Indian Type Foundry and Noto Sans Kannada by Google, under the SIL Open Font License.
+
+**Example photos:** public domain (CC0), listed in [examples/PHOTOS.md](examples/PHOTOS.md).
 
 **WhatsApp icon:** from Simple Icons (CC0).
 

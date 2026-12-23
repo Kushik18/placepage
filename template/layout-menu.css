@@ -42,6 +42,7 @@ h2 { font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.75rem); letter-spacing: -.015em;
 .gallery { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 4px; }
 .gallery img { aspect-ratio: 1; }
 
+@media (max-width: 760px) { .gallery { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 700px) { .card-groups:not(.one) { grid-template-columns: 1fr 1fr; } }
 /* Side by side from a laptop up. The panel sticks only where the screen is tall enough to show all of it. */
 @media (min-width: 1000px) {
