@@ -10,7 +10,7 @@ Works for shops, cafes, restaurants, guesthouses, clinics, salons and services *
 
 [![The 30-second film: a shop's Google Maps link and the owner's message become its website](docs/demo-poster.jpg)](docs/placepage-demo.mp4)
 
-*[Watch the 30-second film](docs/placepage-demo.mp4) (with sound). The shop in it is made up.*
+*[Watch the 30-second film](docs/placepage-demo.mp4) (with sound). The shops in it are made up.*
 
 <img src="docs/demo.gif" width="300" alt="A bakery's site on a phone: its name in its own colour, open now, the menu by group, the full menu, then the menu opened from table Varanda 2's QR card, where WhatsApp opens with 'Varanda 2 aqui. Quero pedir:'">
 
